@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wild Secrets Production Planner</title>
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    background: #12251e;
+    color: #f2f2e8;
+    margin: 0;
+    padding: 30px;
+}
+
+.container {
+    max-width: 950px;
+    margin: auto;
+}
+
+h1 {
+    color: #b9d69b;
+}
+
+.card {
+    background: #20392e;
+    padding: 22px;
+    border-radius: 12px;
+    margin: 20px 0;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 16px;
+    border: 1px solid #577363;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+button {
+    background: #b9d69b;
+    color: #12251e;
+    padding: 12px 18px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.video {
+    background: #294538;
+    padding: 15px;
+    border-radius: 8px;
+    margin: 12px 0;
+}
+
+.delete {
+    background: #b65e52;
+    color: white;
+    margin-top: 10px;
+}
+
+label {
+    font-weight: bold;
+}
+
+a {
+    color: #b9d69b;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<h1>Wild Secrets</h1>
+<p>Wildlife Documentary Production Planner</p>
+
+<div class="card">
+<h2>Add a Documentary Idea</h2>
+
+<form id="videoForm">
+
+<label>Documentary Title</label>
+<input id="title" required placeholder="Enter video title">
+
+<label>Animal or Wildlife Subject</label>
+<input id="animal" required placeholder="e.g. African Lions">
+
+<label>Video Format</label>
+<select id="format">
+<option>Wildlife Documentary</option>
+<option>Predator vs Prey</option>
+<option>Animal Behaviour</option>
+<option>Wildlife Survival</option>
+<option>Animal Intelligence</option>
+</select>
+
+<label>Production Stage</label>
+<select id="stage">
+<option>Research</option>
+<option>Scriptwriting</option>
+<option>Voiceover</option>
+<option>Editing</option>
+<option>Ready to Publish</option>
+<option>Published</option>
+</select>
+
+<label>Research Source (optional)</label>
+<input id="source" type="url" placeholder="https://example.com">
+
+<label>Research Notes</label>
+<textarea id="notes" rows="4"
+placeholder="Add important research notes..."></textarea>
+
+<button type="submit">Save Documentary</button>
+
+</form>
+</div>
+
+<div class="card">
+<h2>My Documentary Projects</h2>
+<div id="projects"></div>
+</div>
+
+</div>
+
+<script>
+const storageKey = "wildSecretsProjects";
+
+function getProjects() {
+    try {
+        return JSON.parse(localStorage.getItem(storageKey)) || [];
+    } catch {
+        return [];
+    }
+}
+
+function renderProjects() {
+    const container = document.getElementById("projects");
+    container.textContent = "";
+
+    const projects = getProjects();
+
+    if (projects.length === 0) {
+        container.textContent = "No documentary projects yet.";
+        return;
+    }
+
+    projects.forEach(project => {
+        const card = document.createElement("div");
+        card.className = "video";
+
+        const title = document.createElement("h3");
+        title.textContent = project.title;
+
+        const details = document.createElement("p");
+        details.textContent =
+            "Subject: " + project.animal +
+            " | Format: " + project.format +
+            " | Stage: " + project.stage;
+
+        const notes = document.createElement("p");
+        notes.textContent = project.notes;
+
+        card.append(title, details, notes);
+
+        if (project.source) {
+            const link = document.createElement("a");
+            link.href = project.source;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "Research source";
+            card.appendChild(link);
+        }
+
+        const remove = document.createElement("button");
+        remove.className = "delete";
+        remove.textContent = "Delete";
+
+        remove.addEventListener("click", () => {
+            const updated = getProjects().filter(
+                item => item.id !== project.id
+            );
+            localStorage.setItem(storageKey, JSON.stringify(updated));
+            renderProjects();
+        });
+
+        card.appendChild(remove);
+        container.appendChild(card);
+    });
+}
+
+document.getElementById("videoForm").addEventListener(
+    "submit",
+    function(event) {
+        event.preventDefault();
+
+        const projects = getProjects();
+
+        const source = document.getElementById("source").value.trim();
+
+        if (source && !["http:", "https:"].includes(
+            new URL(source).protocol
+        )) {
+            alert("Please enter a valid HTTP or HTTPS link.");
+            return;
+        }
+
+        const project = {
+            id: crypto.randomUUID(),
+            title: document.getElementById("title").value,
+            animal: document.getElementById("animal").value,
+            format: document.getElementById("format").value,
+            stage: document.getElementById("stage").value,
+            source: source,
+            notes: document.getElementById("notes").value
+        };
+
+        try {
+            projects.push(project);
+            localStorage.setItem(storageKey, JSON.stringify(projects));
+            this.reset();
+            renderProjects();
+        } catch {
+            alert("Unable to save your project. Check your browser storage.");
+        }
+    }
+);
+
+renderProjects();
+</script>
+
+</body>
+</html>
